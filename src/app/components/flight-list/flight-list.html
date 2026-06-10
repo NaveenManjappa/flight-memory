@@ -1,0 +1,195 @@
+<div class="list-container">
+  <!-- Search, Filters, and Operations HUD -->
+  <div class="glass-panel filters-card">
+    <div class="filters-header">
+      <div class="title-section">
+        <h3>Flight Records Logbook</h3>
+        <p class="text-sm">Logged: <strong class="text-cyan">{{ filteredFlights().length }}</strong> of {{ flights().length }} flights</p>
+      </div>
+      <div class="actions-section">
+        <!-- Hidden file input for import -->
+        <input type="file" id="importFile" style="display: none" (change)="onFileImported($event)" accept=".json" />
+        
+        <button class="btn-glass btn-secondary btn-sm" (click)="triggerImport()" title="Import JSON backup">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          Import JSON
+        </button>
+        <button class="btn-glass btn-secondary btn-sm" (click)="exportJson()" title="Export JSON backup">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Export JSON
+        </button>
+        <button class="btn-glass btn-secondary btn-sm" (click)="exportCsv()" title="Export CSV spreadsheet">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18V6a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 6v3.75m-9A3.75 3.75 0 118.25 7.5h3.75z" />
+          </svg>
+          Export CSV
+        </button>
+        <button class="btn-glass btn-success" (click)="openNewFlightDrawer()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 16px; height: 16px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Log Flight
+        </button>
+      </div>
+    </div>
+
+    <!-- Inputs & dropdowns filters -->
+    <div class="filters-inputs-grid">
+      <!-- Query search -->
+      <div class="form-group mb-0">
+        <input 
+          type="text" 
+          class="input-glass" 
+          placeholder="Search flight #, airline, cities, or airports..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </div>
+
+      <!-- Airline filter -->
+      <div class="form-group mb-0">
+        <select class="input-glass" [ngModel]="filterAirline()" (ngModelChange)="filterAirline.set($event)">
+          <option value="">All Airlines</option>
+          <option *ngFor="let airline of airlines()" [value]="airline">{{ airline }}</option>
+        </select>
+      </div>
+
+      <!-- Class filter -->
+      <div class="form-group mb-0">
+        <select class="input-glass" [ngModel]="filterClass()" (ngModelChange)="filterClass.set($event)">
+          <option value="">All Seat Classes</option>
+          <option value="Economy">Economy</option>
+          <option value="Premium Economy">Premium Economy</option>
+          <option value="Business">Business</option>
+          <option value="First">First</option>
+        </select>
+      </div>
+
+      <!-- Year filter -->
+      <div class="form-group mb-0">
+        <select class="input-glass" [ngModel]="filterYear()" (ngModelChange)="filterYear.set($event)">
+          <option value="">All Years</option>
+          <option *ngFor="let yr of years()" [value]="yr">{{ yr }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flight Database Table Panel -->
+  <div class="glass-panel table-card">
+    <div class="table-responsive" *ngIf="filteredFlights().length > 0">
+      <table class="hud-table interactive-rows">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Flight &amp; Carrier</th>
+            <th>Route Details</th>
+            <th>Aircraft</th>
+            <th>Seat &amp; Class</th>
+            <th>Metrics</th>
+            <th>Rating</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let flight of filteredFlights()" (click)="openEditFlightDrawer(flight)">
+            <!-- Date -->
+            <td class="font-digital cell-primary">{{ flight.date }}</td>
+            
+            <!-- Flight & Airline -->
+            <td>
+              <div class="cell-primary font-digital">{{ flight.flightNumber }}</div>
+              <div class="cell-muted">{{ flight.airline }}</div>
+            </td>
+            
+            <!-- Route -->
+            <td>
+              <div class="route-display">
+                <span class="badge-glass primary font-digital">{{ flight.originIata }}</span>
+                <span class="route-arrow">&rarr;</span>
+                <span class="badge-glass primary font-digital">{{ flight.destIata }}</span>
+              </div>
+              <div class="cell-muted">{{ flight.originCity }} to {{ flight.destCity }}</div>
+            </td>
+            
+            <!-- Aircraft -->
+            <td>
+              <div class="cell-primary" [class.font-digital]="flight.aircraftReg">{{ flight.aircraftType }}</div>
+              <div class="cell-muted font-digital text-uppercase" *ngIf="flight.aircraftReg">{{ flight.aircraftReg }}</div>
+            </td>
+            
+            <!-- Class / Seat -->
+            <td>
+              <span class="badge-glass" [ngClass]="{
+                'success': flight.seatClass === 'First',
+                'primary': flight.seatClass === 'Business',
+                'warning': flight.seatClass === 'Premium Economy'
+              }">{{ flight.seatClass }}</span>
+              <div class="cell-muted font-digital" *ngIf="flight.seatNumber">
+                Seat {{ flight.seatNumber }} <span *ngIf="flight.seatType">({{ flight.seatType }})</span>
+              </div>
+            </td>
+            
+            <!-- Metrics -->
+            <td>
+              <div class="cell-primary font-digital text-cyan">{{ flight.distanceKm | number }} <span class="text-xs">KM</span></div>
+              <div class="cell-muted font-digital">{{ flight.durationHours }}h {{ flight.durationMinutes }}m</div>
+            </td>
+            
+            <!-- Rating -->
+            <td>
+              <div class="rating-stars">
+                <span *ngFor="let star of [1,2,3,4,5]" class="star" [class.filled]="star <= flight.rating">&starf;</span>
+              </div>
+            </td>
+            
+            <!-- Actions -->
+            <td class="text-right">
+              <div class="row-actions">
+                <button class="btn-row-action text-danger" (click)="deleteFlight(flight, $event)" title="Delete Flight">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 16px; height: 16px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredFlights().length === 0">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20.893 13.393l-1.135-1.135a2.252 2.252 0 01-.421-.585l-1.08-2.16a2.25 2.25 0 00-2.012-1.243H12m0 0V5.25A2.25 2.25 0 009.75 3h-3.5A2.25 2.25 0 004 5.25v13.5A2.25 2.25 0 006.25 21h11.5a2.25 2.25 0 002.25-2.25v-3.875c0-.621-.247-1.217-.687-1.66l-.02-.02z" />
+      </svg>
+      <h4>No flights matching filters</h4>
+      <p>Try refining your search text or resetting the airline, class, or year dropdowns.</p>
+    </div>
+  </div>
+
+  <!-- Sliding Drawer Overlay for Logging / Editing Flights -->
+  <div class="drawer-backdrop" [class.visible]="isDrawerOpen()" (click)="closeDrawer()">
+    <div class="drawer-panel glass-panel" [class.open]="isDrawerOpen()" (click)="$event.stopPropagation()">
+      <div class="drawer-header">
+        <h3>{{ selectedFlightForEdit() ? 'Edit Flight Log' : 'Log New Flight Segment' }}</h3>
+        <button class="btn-close" (click)="closeDrawer()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 20px; height: 20px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <app-flight-form 
+          *ngIf="isDrawerOpen()" 
+          [flight]="selectedFlightForEdit()" 
+          (close)="closeDrawer()"
+        ></app-flight-form>
+      </div>
+    </div>
+  </div>
+</div>

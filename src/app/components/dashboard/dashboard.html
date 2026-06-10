@@ -1,0 +1,202 @@
+<div class="dashboard-container">
+  <!-- Top Cockpit Instrument HUD (Stats Cards) -->
+  <div class="stats-grid">
+    <!-- Stat 1: Total Flights -->
+    <div class="glass-panel stat-card">
+      <div class="stat-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+        </svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Total Flights Logged</span>
+        <span class="stat-value font-digital">{{ totalFlights() }}</span>
+        <span class="stat-subtext">Active routes plotted on radar</span>
+      </div>
+    </div>
+
+    <!-- Stat 2: Total Distance -->
+    <div class="glass-panel stat-card">
+      <div class="stat-icon icon-cyan">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12.75 3.03v.568c0 .334.148.65.405.864l4.038 3.332a.75.75 0 01.293.59v4.586a.75.75 0 00.22.53l3 3a.75.75 0 001.28-.53V6.262a2.25 2.25 0 00-1.07-1.916l-7.5-4.5a2.25 2.25 0 00-2.26 0l-7.5 4.5A2.25 2.25 0 003 6.262v11.476a2.25 2.25 0 001.07 1.916l7.5 4.5a2.25 2.25 0 002.26 0l3-1.8a2.25 2.25 0 001.07-1.916V17.25" />
+        </svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Total Distance Flown</span>
+        <span class="stat-value font-digital">{{ totalDistance() | number }} <span class="unit">KM</span></span>
+        <span class="stat-subtext" *ngIf="totalDistance() > 0">
+          &asymp; <strong>{{ (totalDistance() / 40075) | number:'1.2-2' }}x</strong> Circumference of Earth
+        </span>
+        <span class="stat-subtext" *ngIf="totalDistance() === 0">No distance registered</span>
+      </div>
+    </div>
+
+    <!-- Stat 3: Total Duration -->
+    <div class="glass-panel stat-card">
+      <div class="stat-icon icon-success">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Total Airtime</span>
+        <span class="stat-value font-digital">
+          <span *ngIf="totalDuration().days > 0">{{ totalDuration().days }}d </span>
+          <span>{{ totalDuration().hours }}h</span>
+          <span class="minute-val"> {{ totalDuration().minutes }}m</span>
+        </span>
+        <span class="stat-subtext">Total of {{ totalDuration().totalHours | number }} hours in cockpit</span>
+      </div>
+    </div>
+
+    <!-- Stat 4: Unique visited metrics -->
+    <div class="glass-panel stat-card">
+      <div class="stat-icon icon-warning">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Destinations Explored</span>
+        <span class="stat-value font-digital">{{ uniqueAirports() }} <span class="unit-desc">Airports</span></span>
+        <span class="stat-subtext">Across <strong>{{ uniqueCountries() }}</strong> sovereign countries</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flight Path Radar Map Panel -->
+  <div class="glass-panel map-card">
+    <div class="map-header">
+      <div class="map-title-container">
+        <span class="pulse-indicator-active"></span>
+        <h3>Global Flight Routing Radar</h3>
+      </div>
+      <div class="map-controls">
+        <button class="btn-glass btn-secondary btn-sm" (click)="plotFlights()" title="Refresh map elements">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    
+    <div class="map-wrapper">
+      <div id="map"></div>
+      
+      <!-- Overlay message if no flights logged -->
+      <div class="map-overlay" *ngIf="totalFlights() === 0">
+        <div class="overlay-content">
+          <h4>No flights logged on this deck yet.</h4>
+          <p>Instantly populate the dashboard with realistic flight history, or log your own!</p>
+          <div class="overlay-buttons">
+            <button class="btn-glass" (click)="loadDemoData()">Load Demo Flight Log</button>
+            <a routerLink="/flights" class="btn-glass btn-success">Log New Flight</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboards & Breakdown Section -->
+  <div class="leaderboard-grid" *ngIf="totalFlights() > 0">
+    <!-- Column 1: Top Visited Airports -->
+    <div class="glass-panel table-panel">
+      <div class="section-header">
+        <h4>Top Visited Airports</h4>
+      </div>
+      <div class="table-responsive">
+        <table class="hud-table">
+          <thead>
+            <tr>
+              <th>Airport</th>
+              <th>Location</th>
+              <th class="text-right">Visits</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let airport of topAirports()">
+              <td><span class="badge-glass primary font-digital">{{ airport.iata }}</span></td>
+              <td>
+                <div class="cell-primary">{{ airport.city }}</div>
+                <div class="cell-muted">{{ airport.country }}</div>
+              </td>
+              <td class="text-right font-digital text-cyan">{{ airport.count }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Column 2: Top Routes -->
+    <div class="glass-panel table-panel">
+      <div class="section-header">
+        <h4>Top Flown Routes</h4>
+      </div>
+      <div class="table-responsive">
+        <table class="hud-table">
+          <thead>
+            <tr>
+              <th>Route Segment</th>
+              <th>Airports</th>
+              <th class="text-right">Flights</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let route of topRoutes()">
+              <td><span class="badge-glass warning font-digital">{{ route.route }}</span></td>
+              <td>
+                <div class="cell-primary">{{ route.origin }} to {{ route.dest }}</div>
+                <div class="cell-muted">Round trips grouped</div>
+              </td>
+              <td class="text-right font-digital text-amber">{{ route.count }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Column 3: Top Airlines & Aircraft Types -->
+    <div class="glass-panel table-panel">
+      <div class="section-header">
+        <h4>Airlines & Fleets</h4>
+      </div>
+      
+      <div class="sub-leaderboard-section">
+        <h5 class="sub-section-title">Top Airlines</h5>
+        <div class="hud-list">
+          <div class="hud-list-item" *ngFor="let airline of topAirlines(); let i = index">
+            <span class="list-index">#{{ i + 1 }}</span>
+            <span class="list-name">{{ airline.name }}</span>
+            <span class="list-value font-digital">{{ airline.count }} flts</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="sub-leaderboard-section mt-4">
+        <h5 class="sub-section-title">Top Aircraft Types</h5>
+        <div class="hud-list">
+          <div class="hud-list-item" *ngFor="let ac of topAircraft(); let i = index">
+            <span class="list-index">#{{ i + 1 }}</span>
+            <span class="list-name font-digital">{{ ac.name }}</span>
+            <span class="list-value font-digital">{{ ac.count }} flts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Database Controls Footer -->
+  <div class="glass-panel controls-card mt-4" *ngIf="totalFlights() > 0">
+    <div class="controls-content">
+      <div>
+        <h4>Cockpit Data Center</h4>
+        <p class="text-sm">Manage the active log database stored in your browser's local cache.</p>
+      </div>
+      <div class="controls-actions">
+        <button class="btn-glass btn-secondary" (click)="loadDemoData()">Reset to Demo Data</button>
+        <button class="btn-glass btn-danger" (click)="clearAll()">Delete All Records</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,263 @@
+<form (ngSubmit)="onSubmit()" #flightForm="ngForm" class="cockpit-form">
+  <!-- Section 1: Flight Identity -->
+  <div class="form-section-title">01 Flight Core Details</div>
+  
+  <div class="form-row-3">
+    <!-- Date -->
+    <div class="form-group">
+      <label for="date">Date *</label>
+      <input type="date" id="date" name="date" class="input-glass font-digital" [(ngModel)]="date" required />
+    </div>
+
+    <!-- Flight Number -->
+    <div class="form-group">
+      <label for="flightNumber">Flight Number *</label>
+      <input 
+        type="text" 
+        id="flightNumber" 
+        name="flightNumber" 
+        class="input-glass mono-input" 
+        placeholder="e.g. LH 430" 
+        [(ngModel)]="flightNumber" 
+        required 
+      />
+    </div>
+
+    <!-- Airline -->
+    <div class="form-group">
+      <label for="airline">Airline *</label>
+      <input 
+        type="text" 
+        id="airline" 
+        name="airline" 
+        class="input-glass" 
+        placeholder="e.g. Lufthansa" 
+        [(ngModel)]="airline" 
+        required 
+      />
+    </div>
+  </div>
+
+  <!-- Section 2: Routing -->
+  <div class="form-section-title">02 Route Coordinates</div>
+  
+  <div class="form-row-2">
+    <!-- Origin IATA -->
+    <div class="form-group">
+      <label for="originIata">Origin IATA Code *</label>
+      <input 
+        type="text" 
+        id="originIata" 
+        name="originIata" 
+        class="input-glass mono-input" 
+        placeholder="e.g. FRA" 
+        maxlength="3"
+        [(ngModel)]="originIata" 
+        (ngModelChange)="onOriginIataChange()"
+        required 
+      />
+      <!-- Resolved origin preview -->
+      <div class="resolved-preview" *ngIf="originCity">
+        <span class="indicator success"></span> Resolved: {{ originCity }}, {{ originCountry }}
+      </div>
+    </div>
+
+    <!-- Destination IATA -->
+    <div class="form-group">
+      <label for="destIata">Destination IATA Code *</label>
+      <input 
+        type="text" 
+        id="destIata" 
+        name="destIata" 
+        class="input-glass mono-input" 
+        placeholder="e.g. ORD" 
+        maxlength="3"
+        [(ngModel)]="destIata" 
+        (ngModelChange)="onDestIataChange()"
+        required 
+      />
+      <!-- Resolved destination preview -->
+      <div class="resolved-preview" *ngIf="destCity">
+        <span class="indicator success"></span> Resolved: {{ destCity }}, {{ destCountry }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual coordinate override panels (glowing micro alerts) -->
+  <div class="coordinates-override-panel" *ngIf="originIata.length === 3 || destIata.length === 3">
+    <span class="panel-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.25 11.25l.041-.02a.75.75 0 111.063 1.06l-.041.02a.75.75 0 01-1.063-1.06zM12 20.25a8.25 8.25 0 100-16.5 8.25 8.25 0 000 16.5z" />
+      </svg>
+    </span>
+    <span class="panel-text">Coordinates set: 
+      <strong class="font-digital">({{ originLat | number:'1.2-2' }}, {{ originLon | number:'1.2-2' }})</strong> to 
+      <strong class="font-digital">({{ destLat | number:'1.2-2' }}, {{ destLon | number:'1.2-2' }})</strong>
+    </span>
+  </div>
+
+  <!-- Section 3: Equipment & Seat -->
+  <div class="form-section-title">03 Fleet &amp; Seating Configuration</div>
+  
+  <div class="form-row-2">
+    <!-- Aircraft Type -->
+    <div class="form-group">
+      <label for="aircraftType">Aircraft Type</label>
+      <input 
+        type="text" 
+        id="aircraftType" 
+        name="aircraftType" 
+        class="input-glass" 
+        placeholder="e.g. Boeing 747-8i" 
+        [(ngModel)]="aircraftType" 
+      />
+    </div>
+
+    <!-- Aircraft Registration -->
+    <div class="form-group">
+      <label for="aircraftReg">Aircraft Registration</label>
+      <input 
+        type="text" 
+        id="aircraftReg" 
+        name="aircraftReg" 
+        class="input-glass mono-input" 
+        placeholder="e.g. D-ABYA" 
+        [(ngModel)]="aircraftReg" 
+      />
+    </div>
+  </div>
+
+  <div class="form-row-3">
+    <!-- Seat Number -->
+    <div class="form-group">
+      <label for="seatNumber">Seat Number</label>
+      <input 
+        type="text" 
+        id="seatNumber" 
+        name="seatNumber" 
+        class="input-glass mono-input" 
+        placeholder="e.g. 84A" 
+        [(ngModel)]="seatNumber" 
+      />
+    </div>
+
+    <!-- Seat Class -->
+    <div class="form-group">
+      <label for="seatClass">Seat Class</label>
+      <select id="seatClass" name="seatClass" class="input-glass" [(ngModel)]="seatClass">
+        <option value="Economy">Economy</option>
+        <option value="Premium Economy">Premium Economy</option>
+        <option value="Business">Business</option>
+        <option value="First">First</option>
+      </select>
+    </div>
+
+    <!-- Seat Location Type -->
+    <div class="form-group">
+      <label for="seatType">Seat Location</label>
+      <select id="seatType" name="seatType" class="input-glass" [(ngModel)]="seatType">
+        <option value="Window">Window</option>
+        <option value="Aisle">Aisle</option>
+        <option value="Middle">Middle</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Section 4: Flight Statistics -->
+  <div class="form-section-title">04 Flight Telemetry &amp; Log Metrics</div>
+  
+  <div class="form-row-3">
+    <!-- Duration Hours -->
+    <div class="form-group">
+      <label for="durationHours">Airtime Hours</label>
+      <input 
+        type="number" 
+        id="durationHours" 
+        name="durationHours" 
+        class="input-glass font-digital" 
+        min="0" 
+        max="24"
+        [(ngModel)]="durationHours" 
+      />
+    </div>
+
+    <!-- Duration Minutes -->
+    <div class="form-group">
+      <label for="durationMinutes">Airtime Minutes</label>
+      <input 
+        type="number" 
+        id="durationMinutes" 
+        name="durationMinutes" 
+        class="input-glass font-digital" 
+        min="0" 
+        max="59"
+        [(ngModel)]="durationMinutes" 
+      />
+    </div>
+
+    <!-- Distance (Auto Calculated or Manual Override) -->
+    <div class="form-group">
+      <label for="distanceKm">Distance (KM)</label>
+      <input 
+        type="number" 
+        id="distanceKm" 
+        name="distanceKm" 
+        class="input-glass font-digital" 
+        placeholder="Auto calculated" 
+        [(ngModel)]="distanceKm" 
+      />
+    </div>
+  </div>
+
+  <!-- Section 5: Experience & Notes -->
+  <div class="form-section-title">05 Experience &amp; Remarks</div>
+  
+  <div class="form-row-2">
+    <!-- Purpose -->
+    <div class="form-group">
+      <label for="purpose">Purpose of Travel</label>
+      <select id="purpose" name="purpose" class="input-glass" [(ngModel)]="purpose">
+        <option value="Leisure">Leisure / Personal</option>
+        <option value="Business">Business / Professional</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <!-- Rating Selection (HUD-style stars) -->
+    <div class="form-group">
+      <label>Cockpit Rating</label>
+      <div class="hud-stars-select">
+        <span 
+          *ngFor="let star of [1,2,3,4,5]" 
+          class="hud-star" 
+          [class.filled]="star <= rating"
+          (click)="rating = star"
+        >&starf;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comments / Notes -->
+  <div class="form-group">
+    <label for="notes">Remarks / Flight Memories</label>
+    <textarea 
+      id="notes" 
+      name="notes" 
+      class="input-glass" 
+      rows="3" 
+      placeholder="Write about the flight service, aircraft comfort, routing, or general observations..."
+      [(ngModel)]="notes"
+    ></textarea>
+  </div>
+
+  <!-- Submit Buttons Footer -->
+  <div class="form-actions-footer">
+    <button type="button" class="btn-glass btn-secondary" (click)="onCancel()">Cancel</button>
+    <button type="submit" class="btn-glass btn-success" [disabled]="!flightForm.form.valid">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4.5 12.75l6 6 9-13.5" />
+      </svg>
+      Save Segment
+    </button>
+  </div>
+</form>

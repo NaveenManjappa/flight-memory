@@ -1,0 +1,121 @@
+.cockpit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-section-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-primary);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+  padding-bottom: 0.25rem;
+  margin-top: 0.5rem;
+  font-weight: 700;
+  text-shadow: var(--shadow-neon);
+}
+
+/* Row Grids */
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+}
+
+/* Helpers */
+.mb-0 {
+  margin-bottom: 0;
+}
+
+/* Resolved airport display */
+.resolved-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--color-success);
+  margin-top: 0.4rem;
+  
+  .indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    
+    &.success {
+      background: var(--color-success);
+      box-shadow: 0 0 5px var(--color-success);
+    }
+  }
+}
+
+/* Telemetry box */
+.coordinates-override-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0, 240, 255, 0.03);
+  border: 1px solid rgba(0, 240, 255, 0.15);
+  border-radius: var(--border-radius-sm);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  
+  .panel-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+  }
+}
+
+/* HUD Interactive Stars rating input */
+.hud-stars-select {
+  display: flex;
+  gap: 0.25rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-dim);
+  
+  .hud-star {
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    user-select: none;
+    
+    &:hover {
+      transform: scale(1.2);
+      color: #eab308;
+    }
+    
+    &.filled {
+      color: #eab308;
+      text-shadow: 0 0 8px rgba(234, 179, 8, 0.6);
+    }
+  }
+}
+
+.form-actions-footer {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 1.25rem;
+  margin-top: 1rem;
+}
+
+textarea.input-glass {
+  resize: vertical;
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+  .form-row-2, .form-row-3 {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}
